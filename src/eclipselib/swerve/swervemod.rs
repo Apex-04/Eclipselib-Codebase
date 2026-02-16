@@ -4,7 +4,7 @@
 /*    File: swervemod.rs                            */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Nov 9th 2025 11:30AM            */
-/*    Date Modified: Jan 25th 2025 10:30PM          */
+/*    Date Modified: Feb 16th 2025 5:00PM           */
 /*    Description: swerve modules                   */
 /*                                                  */
 /* ------------------------------------------------ */
@@ -14,7 +14,7 @@ use alloc::vec;
 
 use vexide::{math::Angle, prelude::*, smart::PortError};
 
-const WHEEL_SIZE: f64 = 3.25;
+const WHEEL_SIZE: f64 = 3.25; // Wheel diameter defined by BBR1 Swerve Module Standard
 
 pub struct SwerveModule {
     smartmtr_top: vec::Vec<Motor>,
@@ -51,4 +51,6 @@ impl SwerveModule {
     pub fn get_azimuth(&mut self) -> Result<Angle, PortError> {
         self.azimuth.position()
     }
+
+    pub async fn translate_module(&mut self, angle: f64) {}
 }

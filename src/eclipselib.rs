@@ -10,6 +10,7 @@
 /* ------------------------------------------------ */
 
 pub mod drive;
+pub mod measurements;
 pub mod motor;
 pub mod odometry;
 pub mod pid;
