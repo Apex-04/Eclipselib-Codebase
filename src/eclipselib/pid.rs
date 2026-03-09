@@ -1,6 +1,6 @@
 /* ------------------------------------------------ */
 /*                                                  */
-/*    Project: vexide-eclipselib                    */
+/*    Project: eclipselib                           */
 /*    File: pid.rs                                  */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Nov 9th 2025 11:30AM            */

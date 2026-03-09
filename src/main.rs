@@ -1,6 +1,6 @@
 /* ------------------------------------------------ */
 /*                                                  */
-/*    Project: vexide-eclipselib                    */
+/*    Project: eclipselib                           */
 /*    File: main.rs                                 */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Sep 23rd 2025 12:00PM           */
@@ -24,7 +24,7 @@ mod robot;
 
 struct Robot {
     controller: Controller,
-    swerve: eclipselib::swerve::swervedrive::DualSwerveDrive,
+    swerve: eclipselib::swerve_drive::DualSwerveDrive,
 }
 
 impl Robot {
@@ -54,13 +54,13 @@ impl SelectCompete for Robot {
 async fn main(peripherals: Peripherals) {
     let robot = Robot {
         controller: peripherals.primary_controller,
-        swerve: eclipselib::swerve::swervedrive::DualSwerveDrive::new(
-            eclipselib::swerve::swervemod::SwerveModule::new22w(
+        swerve: eclipselib::swerve_drive::DualSwerveDrive::new(
+            eclipselib::swerve_module::SwerveModule::new22w(
                 Motor::new(peripherals.port_1, Gearset::Blue, Direction::Forward),
                 Motor::new(peripherals.port_2, Gearset::Blue, Direction::Forward),
                 RotationSensor::new(peripherals.port_3, Direction::Forward),
             ),
-            eclipselib::swerve::swervemod::SwerveModule::new22w(
+            eclipselib::swerve_module::SwerveModule::new22w(
                 Motor::new(peripherals.port_4, Gearset::Blue, Direction::Forward),
                 Motor::new(peripherals.port_5, Gearset::Blue, Direction::Forward),
                 RotationSensor::new(peripherals.port_6, Direction::Forward),

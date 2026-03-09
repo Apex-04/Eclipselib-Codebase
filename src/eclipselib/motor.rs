@@ -1,6 +1,6 @@
 /* ------------------------------------------------ */
 /*                                                  */
-/*    Project: vexide-eclipselib                    */
+/*    Project: eclipselib                           */
 /*    File: motors.rs                               */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Oct 21st 2025 11:20AM           */

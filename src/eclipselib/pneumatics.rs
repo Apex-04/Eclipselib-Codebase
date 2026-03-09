@@ -1,6 +1,6 @@
 /* ------------------------------------------------ */
 /*                                                  */
-/*    Project: vexide-eclipselib                    */
+/*    Project: eclipselib                           */
 /*    File: pneumatics.rs                           */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Oct 21st 2025 11:20AM           */
@@ -42,7 +42,7 @@ pub struct SolonoidGroup {
 }
 #[allow(unused)]
 impl SolonoidGroup {
-    pub fn new2_adi_group(device1: AdiPort, device2: AdiPort) -> Self {
+    pub fn new(device1: AdiPort, device2: AdiPort) -> Self {
         Self {
             solonoids: vec![AdiDigitalOut::new(device1), AdiDigitalOut::new(device2)],
         }

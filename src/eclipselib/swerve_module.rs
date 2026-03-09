@@ -1,6 +1,6 @@
 /* ------------------------------------------------ */
 /*                                                  */
-/*    Project: vexide-eclipselib / swerve           */
+/*    Project: eclipselib                           */
 /*    File: swervemod.rs                            */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Nov 9th 2025 11:30AM            */

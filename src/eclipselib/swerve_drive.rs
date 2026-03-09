@@ -1,6 +1,6 @@
 /* ------------------------------------------------ */
 /*                                                  */
-/*    Project: vexide-eclipselib / swerve           */
+/*    Project: eclipselib                           */
 /*    File: swervedrive.rs                          */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Sep 23rd 2025 12:00PM           */
@@ -51,14 +51,14 @@ impl SwerveBase {
 
 pub struct DualSwerveDrive {
     base: SwerveBase,
-    left_module: eclipselib::swerve::swervemod::SwerveModule,
-    right_module: eclipselib::swerve::swervemod::SwerveModule,
+    left_module: eclipselib::swerve_module::SwerveModule,
+    right_module: eclipselib::swerve_module::SwerveModule,
 }
 
 impl DualSwerveDrive {
     pub fn new(
-        left_module: eclipselib::swerve::swervemod::SwerveModule,
-        right_module: eclipselib::swerve::swervemod::SwerveModule,
+        left_module: eclipselib::swerve_module::SwerveModule,
+        right_module: eclipselib::swerve_module::SwerveModule,
         inertial: InertialSensor,
         pid: eclipselib::pid::PIDController,
     ) -> Self {
@@ -103,18 +103,18 @@ impl DualSwerveDrive {
 
 pub struct QuadSwerveDrive {
     base: SwerveBase,
-    backleft_module: eclipselib::swerve::swervemod::SwerveModule,
-    backright_module: eclipselib::swerve::swervemod::SwerveModule,
-    frontleft_module: eclipselib::swerve::swervemod::SwerveModule,
-    frontright_module: eclipselib::swerve::swervemod::SwerveModule,
+    backleft_module: eclipselib::swerve_module::SwerveModule,
+    backright_module: eclipselib::swerve_module::SwerveModule,
+    frontleft_module: eclipselib::swerve_module::SwerveModule,
+    frontright_module: eclipselib::swerve_module::SwerveModule,
 }
 
 impl QuadSwerveDrive {
     pub fn new(
-        backleft_module: eclipselib::swerve::swervemod::SwerveModule,
-        backright_module: eclipselib::swerve::swervemod::SwerveModule,
-        frontleft_module: eclipselib::swerve::swervemod::SwerveModule,
-        frontright_module: eclipselib::swerve::swervemod::SwerveModule,
+        backleft_module: eclipselib::swerve_module::SwerveModule,
+        backright_module: eclipselib::swerve_module::SwerveModule,
+        frontleft_module: eclipselib::swerve_module::SwerveModule,
+        frontright_module: eclipselib::swerve_module::SwerveModule,
         inertial: InertialSensor,
         pid: eclipselib::pid::PIDController,
     ) -> Self {

@@ -1,6 +1,6 @@
 /* ------------------------------------------------ */
 /*                                                  */
-/*    Project: vexide-eclipselib                    */
+/*    Project: eclipselib                           */
 /*    File: measurements.rs                         */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Feb 16th 2025 5:30PM            */

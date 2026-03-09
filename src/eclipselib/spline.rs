@@ -1,10 +1,10 @@
 /* ------------------------------------------------ */
 /*                                                  */
-/*    Project: vexide-eclipselib                    */
+/*    Project: eclipselib                           */
 /*    File: spline.rs                               */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Sep 23rd 2025 12:00PM           */
-/*    Date Modified: Feb 16th 2025 5:30PM           */
+/*    Date Modified: Mar 8th 2026 8:30PM            */
 /*    Description: Spline Movement System           */
 /*                                                  */
 /* ------------------------------------------------ */
@@ -15,7 +15,7 @@ use core::f64::consts::PI;
 pub struct Spline {
     north: f64, // Towards blue alliance
     west: f64,  // Towards Head Ref station
-    up: f64,    // Vertical position
+    up: f64,    // Vertical position (probably gonna be 0)
     // Previous position for velocity/derivative calculation
     previous_north: f64,
     previous_west: f64,
@@ -80,14 +80,6 @@ impl Spline {
         let north_diff = other.north - self.north;
         let west_diff = other.west - self.west;
         (north_diff.powi(2) + west_diff.powi(2)).sqrt()
-    }
-
-    /// Calculate the 3D distance to another spline
-    pub fn distance_to_3d(&self, other: &Spline) -> f64 {
-        let north_diff = other.north - self.north;
-        let west_diff = other.west - self.west;
-        let up_diff = other.up - self.up;
-        (north_diff.powi(2) + west_diff.powi(2) + up_diff.powi(2)).sqrt()
     }
 
     /// Calculate the angle (heading) from this spline to another
