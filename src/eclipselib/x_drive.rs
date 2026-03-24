@@ -95,7 +95,7 @@ impl XDrive {
 
     /// Check if at target
     pub fn at_target(&self, target: &eclipselib::spline::Spline, tolerance: f64) -> bool {
-        self.position.near(target, tolerance)
+        self.position.is_near(target, tolerance)
     }
 
     /// Update position (would use odometry in real implementation)

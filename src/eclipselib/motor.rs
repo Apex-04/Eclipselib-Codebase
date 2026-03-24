@@ -4,7 +4,7 @@
 /*    File: motors.rs                               */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Oct 21st 2025 11:20AM           */
-/*    Date Modified: Jan 25th 2025 10:30PM          */
+/*    Date Modified: Jan 25th 2026 10:30PM          */
 /*    Description: Eclipselib advanced motor        */
 /*                 definitions                      */
 /*                                                  */

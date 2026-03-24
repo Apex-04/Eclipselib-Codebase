@@ -1,10 +1,11 @@
 /* ------------------------------------------------ */
 /*                                                  */
 /*    Project: eclipselib                           */
-/*    File: optical_flow_sensor.rs                  */
+/*    File: bluebox.rs                              */
 /*    Author: Andrew Bobay                          */
-/*    Date Created: Mar 8th 2026 9:00PM             */
-/*    Date Modified: Mar 8th 2026 9:00PM            */
-/*    Description: Optical Flow Sensor              */
+/*    Date Created: Mar 24th 2026 7:30PM            */
+/*    Date Modified: Mar 24th 2026 7:30PM           */
+/*    Description: Interfacing with the             */
+/*                 Blue Box System                  */
 /*                                                  */
 /* ------------------------------------------------ */

@@ -4,7 +4,7 @@
 /*    File: drive.rs                                */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Oct 21st 2025 11:20AM           */
-/*    Date Modified: Feb 16th 2025 5:30PM           */
+/*    Date Modified: Feb 16th 2026 5:30PM           */
 /*    Description: Eclipselib smart drivetrain      */
 /*                 definitions                      */
 /*                                                  */
@@ -141,9 +141,10 @@ impl SimpleDrive {
         let current_heading = self.inertial.heading()?.as_degrees();
 
         // Normalize the angle error
-        let angle_error =
-            eclipselib::spline::normalize_angle((target_angle - current_heading).to_radians())
-                .to_degrees();
+        let angle_error = eclipselib::measurements::normalize_angle(
+            (target_angle - current_heading).to_radians(),
+        )
+        .to_degrees();
 
         // Use PID to calculate turn output
         self.turn_pid.set_target(0.0);
@@ -224,7 +225,8 @@ impl OdomDrive {
             global_north_error * current_heading.cos() + global_west_error * current_heading.sin();
 
         // Calculate heading error and normalize
-        let heading_error = eclipselib::spline::normalize_angle(target_heading - current_heading);
+        let heading_error =
+            eclipselib::measurements::normalize_angle(target_heading - current_heading);
 
         // Use PIDs to calculate control outputs
         self.forward_pid.set_target(0.0); // Target is 0 error
@@ -250,7 +252,7 @@ impl OdomDrive {
         position_tolerance: f64,
     ) -> bool {
         let current_position = self.odom.get_position_as_spline();
-        current_position.near(target, position_tolerance)
+        current_position.is_near(target, position_tolerance)
     }
 
     /// Get the current position as a spline

@@ -3,8 +3,8 @@
 /*    Project: eclipselib                           */
 /*    File: measurements.rs                         */
 /*    Author: Andrew Bobay                          */
-/*    Date Created: Feb 16th 2025 5:30PM            */
-/*    Date Modified: Feb 16th 2025 5:30PM           */
+/*    Date Created: Feb 16th 2026 5:30PM            */
+/*    Date Modified: Feb 16th 2026 5:30PM           */
 /*    Description: Eclipselib measurement           */
 /*                 conversions                      */
 /*                                                  */
@@ -41,4 +41,9 @@ pub fn degrees_to_cm(degrees: f64, wheel_rad: Option<f64>, external_gear_ratio: 
     let wheel_rad = wheel_rad.unwrap_or(8.255); // Defaults to 8.255 cm wheels
     let wheel_circumference = 2.0 * PI * wheel_rad;
     (revolutions / external_gear_ratio) * wheel_circumference
+}
+
+/// Normalize an angle to the range [-π, π]
+pub fn normalize_angle(angle: f64) -> f64 {
+    ((angle + PI) % (2.0 * PI)) - PI
 }

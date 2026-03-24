@@ -91,14 +91,9 @@ impl Spline {
     }
 
     /// Check if this spline is within tolerance of another spline (2D)
-    pub fn near(&self, other: &Spline, tolerance: f64) -> bool {
+    pub fn is_near(&self, other: &Spline, tolerance: f64) -> bool {
         self.distance_to(other) < tolerance
     }
-}
-
-/// Normalize an angle to the range [-π, π]
-pub fn normalize_angle(angle: f64) -> f64 {
-    ((angle + PI) % (2.0 * PI)) - PI
 }
 
 pub fn spline(north: f64, west: f64, up: f64) -> Spline {
