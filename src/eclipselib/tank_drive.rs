@@ -72,7 +72,7 @@ impl TankDriveBase {
 }
 
 /// Simple tank drive with basic motor control
-pub struct SimpleDrive {
+pub struct SimpleTank {
     base: TankDriveBase,
     inertial: InertialSensor,
     forward_pid: eclipselib::pid::PIDController,
@@ -80,16 +80,16 @@ pub struct SimpleDrive {
 }
 
 /// Advanced tank drive with odometry capabilities
-pub struct OdomDrive {
+pub struct OdometryTank {
     base: TankDriveBase,
-    odom: eclipselib::odometry::Odometry,
+    odom: eclipselib::analog_odometry::AnalogOdometry,
 
     // Separate PIDs for different control axes
     forward_pid: eclipselib::pid::PIDController,
     turn_pid: eclipselib::pid::PIDController,
 }
 
-impl SimpleDrive {
+impl SimpleTank {
     pub fn new(
         left_drive: eclipselib::motor::MotorGroup,
         right_drive: eclipselib::motor::MotorGroup,
@@ -176,14 +176,14 @@ impl SimpleDrive {
     }
 }
 
-impl OdomDrive {
+impl OdometryTank {
     pub fn new(
         left_drive: eclipselib::motor::MotorGroup,
         right_drive: eclipselib::motor::MotorGroup,
         gear_ratio: f64,
         wheel_size: f64,
         gear_set: Gearset,
-        odom: eclipselib::odometry::Odometry,
+        odom: eclipselib::analog_odometry::AnalogOdometry,
         forward_pid: eclipselib::pid::PIDController,
         turn_pid: eclipselib::pid::PIDController,
     ) -> Self {

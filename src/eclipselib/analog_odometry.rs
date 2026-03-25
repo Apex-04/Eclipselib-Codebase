@@ -17,7 +17,7 @@ use vexide::{
 
 use crate::eclipselib;
 
-pub struct Odometry {
+pub struct AnalogOdometry {
     rotation_back: RotationSensor,
     rotation_front: RotationSensor,
     inertial: InertialSensor,
@@ -40,7 +40,7 @@ pub struct Odometry {
 }
 
 #[allow(unused)]
-impl Odometry {
+impl AnalogOdometry {
     pub fn new(
         rotation_back: RotationSensor,
         rotation_front: RotationSensor,
