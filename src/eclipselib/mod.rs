@@ -10,10 +10,10 @@
 /* ------------------------------------------------ */
 
 pub mod analog_odometry;
+pub mod bluebox_receiver;
 pub mod heading;
 pub mod measurements;
 pub mod motor;
-pub mod optical_odometry;
 pub mod pid;
 pub mod pneumatics;
 pub mod spline;
