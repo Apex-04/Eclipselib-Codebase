@@ -19,7 +19,7 @@ const PKT_END: u8 = 0xFF;
 const PKT_SIZE: usize = 8;
 
 #[derive(Debug, Clone, Copy, Default)]
-pub struct FlowPos {
+pub struct BBpos {
     pub x_mm: f32,
     pub y_mm: f32,
     pub heading_deg: f32,
@@ -29,7 +29,7 @@ pub struct FlowPos {
 pub struct Bluebox {
     uart: SerialPort,
     last: Instant,
-    pos: FlowPos,
+    pos: BBpos,
 }
 
 impl Bluebox {
@@ -37,7 +37,7 @@ impl Bluebox {
         Self {
             uart: port,
             last: Instant::now(),
-            pos: FlowPos::default(),
+            pos: BBpos::default(),
         }
     }
 
@@ -77,7 +77,7 @@ impl Bluebox {
     }
 
     /// Latest fused position
-    pub fn get(&self) -> FlowPos {
+    pub fn get(&self) -> BBpos {
         self.pos
     }
 }
