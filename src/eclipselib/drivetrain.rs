@@ -4,7 +4,7 @@
 /*    File: drivetrain.rs                           */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Apr 22nd 2026 9:00AM            */
-/*    Date Modified: Apr 29th 2026 8:30AM           */
+/*    Date Modified: Jul 30th 2026 18:50            */
 /*    Description: Drivetrain (with generics)       */
 /*                                                  */
 /* ------------------------------------------------ */
@@ -17,7 +17,7 @@ use crate::eclipselib;
 pub struct NoSensor;
 pub struct WithInertial(pub InertialSensor);
 pub struct WithAnalogOdometry(pub eclipselib::odometry::AnalogOdometry); // has built-in inertial
-pub struct WithBluebox(pub eclipselib::bluebox::Bluebox); // has built-in inertial
+pub struct WithBluebox(pub eclipselib::bluebox_receiver::Bluebox); // has built-in inertial
 
 // ── Drivetrain macro
 macro_rules! define_drivetrain {
@@ -53,7 +53,7 @@ macro_rules! define_drivetrain {
                     bluebox: self.bluebox,
                 }
             }
-            pub fn with_bluebox(self, s: eclipselib::bluebox::Bluebox) -> $name<I, O, WithBluebox> {
+            pub fn with_bluebox(self, s: eclipselib::bluebox_receiver::Bluebox) -> $name<I, O, WithBluebox> {
                 $name {
                     $($field: self.$field,)*
                     inertial: self.inertial,

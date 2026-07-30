@@ -1,14 +1,30 @@
+// Intentially Dead code as it is unimplemented
+
 /* ------------------------------------------------ */
 /*                                                  */
 /*    Project: eclipselib                           */
 /*    File: bluebox_receiver.rs                     */
 /*    Author: Andrew Bobay                          */
-/*    Date Created: Apr 2nd 2026 10:20AM            */
-/*    Date Modified: Apr 2nd 2026 10:20AM           */
+/*    Date Created: Apr 2nd 2026 10:20              */
+/*    Date Modified: Jul 30th 2026 18:50            */
 /*    Description: Interfacing with the             */
 /*                 Blue Box System                  */
 /*                                                  */
 /* ------------------------------------------------ */
+
+// Serial Packet Reference
+/*
+ * Current Position
+ * X Coordinate
+ * Y Cooridate
+ * Yaw (Unimplemented Right Now, use External IMU)
+ *
+ * Last Position (Used to calculate Delta's)
+ * X Coordinate
+ * Y Coordinate
+ * Yaw (Unimplemented Right Now, use External IMU)
+ *
+ */
 #![allow(dead_code)]
 use std::time::Instant;
 

@@ -63,7 +63,7 @@ impl Heading {
     }
 
     /// Add a rotation in degrees and return a new Heading
-    pub fn rotate(&self, delta: f64) -> Self {
+    pub fn add_angle(&self, delta: f64) -> Self {
         Self::from_degrees(self.angle + delta)
     }
 

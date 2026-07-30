@@ -1,10 +1,13 @@
+// THIS IS INTENTIONALLY DEAD CODE
+// it is here for referernce while I implement the new drivetrain code
+
 /* ------------------------------------------------ */
 /*                                                  */
 /*    Project: eclipselib                           */
 /*    File: drive.rs                                */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Oct 21st 2025 11:20AM           */
-/*    Date Modified: Feb 16th 2026 5:30PM           */
+/*    Date Modified: Jul 30th 2026 18:50            */
 /*    Description: Eclipselib smart drivetrain      */
 /*                 definitions                      */
 /*                                                  */

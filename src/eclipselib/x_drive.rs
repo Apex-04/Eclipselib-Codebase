@@ -1,3 +1,6 @@
+// THIS IS INTENTIONALLY DEAD CODE
+// it is here for referernce while I implement the new drivetrain code
+
 /* ------------------------------------------------ */
 /*                                                  */
 /*    Project: eclipselib                           */
