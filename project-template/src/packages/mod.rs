@@ -1,17 +1,14 @@
 /* ------------------------------------------------ */
 /*                                                  */
 /*    Project: eclipselib                           */
-/*    File: hardware.rs                             */
+/*    File: mod.rs - packages                       */
 /*    Author: Andrew Bobay                          */
-/*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Aug 1st 2026 14:00             */
-/*    Description: Hardware added to the robot      */
+/*    Date Created: Aug 6th 2026 5:00               */
+/*    Date Modified: Aug 6th 2026 5:00              */
+/*    Description: mdoule file for global packages  */
 /*                                                  */
 /* ------------------------------------------------ */
 
-pub mod drivetrain;
-pub mod imu;
-pub mod motor;
-pub mod motor_group;
-pub mod solenoid;
-pub mod solenoid_group;
+pub mod eclipse;
+
+// add any additional packages here

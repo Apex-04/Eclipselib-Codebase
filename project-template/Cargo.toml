@@ -1,6 +1,6 @@
 [package]
-name = "eclipselib_codebase"
-version = "0.5.2"
+name = "eclipselib_template_project" # Change this to your program's name
+version = "0.6.0" # BETA
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

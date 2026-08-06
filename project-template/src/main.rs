@@ -19,6 +19,7 @@ use autons::{
     simple::{SimpleSelect, route},
 };
 use vexide::prelude::*;
+pub mod packages;
 
 struct Robot {}
 

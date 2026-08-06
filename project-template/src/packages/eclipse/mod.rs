@@ -1,11 +1,13 @@
 /* ------------------------------------------------ */
 /*                                                  */
 /*    Project: eclipselib                           */
-/*    File: spline.rs                               */
+/*    File: mod.rs - packages                       */
 /*    Author: Andrew Bobay                          */
-/*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Aug 1st 2026 14:00             */
-/*    Description: Coordiante System to be read     */
-/*                 by the rest of Eclipselib        */
+/*    Date Created: Aug 6th 2026 5:00               */
+/*    Date Modified: Aug 6th 2026 5:00              */
+/*    Description: mdoule file for eclipse package  */
 /*                                                  */
 /* ------------------------------------------------ */
+pub mod software;
+pub mod hardware;
+pub mod swerve;
