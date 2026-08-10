@@ -1,7 +1,7 @@
 /* ------------------------------------------------ */
 /*                                                  */
 /*    Project: eclipselib                           */
-/*    File: mod.rs - packages                       */
+/*    File: mod.rs - eclipse                        */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 6th 2026 5:00               */
 /*    Date Modified: Aug 6th 2026 5:00              */

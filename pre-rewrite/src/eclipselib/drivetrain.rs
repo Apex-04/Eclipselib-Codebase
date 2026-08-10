@@ -62,7 +62,7 @@ macro_rules! define_drivetrain {
                 }
             }
         }
-    };
+    }
 }
 
 // ── Drivetrain definitions

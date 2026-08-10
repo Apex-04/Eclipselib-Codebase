@@ -1,10 +1,10 @@
 /* ------------------------------------------------ */
 /*                                                  */
 /*    Project: eclipselib                           */
-/*    File: tank_drivetain.rs                       */
+/*    File: aximuth.rs                              */
 /*    Author: Andrew Bobay                          */
-/*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Aug 1st 2026 14:00             */
-/*    Description: Tank Configuration Drivetrains   */
+/*    Date Created: Aug 10th 2026 1:55              */
+/*    Date Modified: Aug 10th 2026 1:55             */
+/*    Description: Azimuth Rotation Sensor          */
 /*                                                  */
 /* ------------------------------------------------ */

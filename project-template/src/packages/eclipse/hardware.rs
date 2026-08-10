@@ -9,8 +9,7 @@
 /*                                                  */
 /* ------------------------------------------------ */
 
-pub mod tank_drivetrain;
-pub mod x_drivetrain;
+pub mod drivetrain;
 pub mod imu;
 pub mod motor;
 pub mod motor_group;
