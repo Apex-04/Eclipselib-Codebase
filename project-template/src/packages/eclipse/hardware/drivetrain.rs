@@ -4,7 +4,7 @@
 /*    File: drivetain.rs                            */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Aug 10th 2026 3:00             */
+/*    Date Modified: Sep 13th 2026 02:00            */
 /*    Description: Drivetrains                      */
 /*                                                  */
 /* ------------------------------------------------ */
@@ -13,7 +13,8 @@
  * Idividual Type Kinematics: Holds the MotorGroups used on the Drivetain functions passed into the drivetain will be pushed to the Kinematics Portion automatically
  */
 
- /* Example Usage
+ /* Example Implementation
+  * Important Note: it is reccomended not to use exp motors on the drivetrain
  * let mut drivetrain = Drivetrain::new(
      TankKinematics { left: left_motors, right: right_motors },
      gear_ratio,
@@ -22,80 +23,138 @@
  );
  */
 
-use vexide::{controller::ControllerState, prelude::*};
-use crate::packages::eclipse::{hardware::motor_group::MotorGroup, software::pid::MotorController};
 
+use vexide::{controller::ControllerState, math::Direction::Forward, prelude::*};
+use crate::packages::eclipse::{hardware::motor_group::MotorGroup, software::{heading::Heading, percent::{Pct, PercentExt}, pid::MotorController, spline::Spline}};
 // ── The part that differs between drive styles:
 // how motor inputs get computed from stick input / desired heading/distance.
 pub trait Kinematics {
     fn opc_drive(&mut self, controller_state: &ControllerState);
     fn stop(&mut self);
-    /// `current_heading` is supplied by the caller (from whatever sensor they're using)
-    fn turn(&mut self, target_heading: f64, current_heading: f64);
-    /// `distance_traveled` is supplied by the caller (from whatever sensor they're using)
-    fn drive(&mut self, target_distance: f64, distance_traveled: f64);
+    fn set_voltage(&mut self, voltage:f64);
+
+    // fn turn_to(&mut self, target_heading: Heading);
+    // fn turn_for(&mut self, target_heading: Heading);
+    // fn drive(&mut self, dir: Direction);
+    // fn drive_to(&mut self, target: Spline);
+    // fn drive_for(&mut self, target:f64, dir:Direction);
 }
 
 pub struct TankKinematics {
     pub left: MotorGroup,
     pub right: MotorGroup,
+    left_drive_bool:bool,
+    right_drive_bool:bool,
+
 }
 impl Kinematics for TankKinematics {
     fn opc_drive(&mut self, controller_state: &ControllerState) {
         // Arcade drive (axis 3 and 1)
+        let axis3 = controller_state.left_stick.y();
+        let axis1 = controller_state.right_stick.x();
+
+        let right_drive_speed = axis3 - axis1;
+        let left_drive_speed = axis3 + axis1;
+
+        if right_drive_speed.abs() < 5.0 {
+            if self.right_drive_bool {
+                self.right.stop(None);
+                self.right_drive_bool = false;
+            }
+            // else: already stopped, leave it alone
+        } else {
+            self.right_drive_bool = true;
+            self.right.set_voltage(right_drive_speed*12.0);
+            self.right.spin(false);
+        }
+
+        if left_drive_speed.abs() < 5.0 {
+            if self.left_drive_bool {
+                self.left.stop(None);
+                self.left_drive_bool = false;
+            }
+        } else {
+            self.left_drive_bool = true;
+            self.left.set_voltage(left_drive_speed*12.0);
+            self.left.spin(false);
+        }
     }
-    fn stop(&mut self) { /* ... */ }
-    fn turn(&mut self, target_heading: f64, current_heading: f64) { /* ... */ }
-    fn drive(&mut self, target_distance: f64, distance_traveled: f64) { /* ... */ }
+    fn stop(&mut self) {
+        self.left.stop(None);
+        self.right.stop(None);
+    }
+
+    fn set_voltage(&mut self, voltage:f64) {
+        self.left.set_voltage(voltage);
+        self.right.set_voltage(voltage);
+    }
 }
 
+/// UNIMPLEMENTED
 pub struct XKinematics {
     pub east: MotorGroup,
     pub west: MotorGroup,
+    west_drive_bool:bool,
+    east_drive_bool:bool,
 }
+
 impl Kinematics for XKinematics {
     fn opc_drive(&mut self, controller_state: &ControllerState) {
         // Field-oriented control (axis 3, 4, translation on axis 1)
     }
     fn stop(&mut self) { /* ... */ }
-    fn turn(&mut self, target_heading: f64, current_heading: f64) { /* ... */ }
-    fn drive(&mut self, target_distance: f64, distance_traveled: f64) { /* ... */ }
-}
 
+    fn set_voltage(&mut self, voltage:f64) {
+        self.east.set_voltage(voltage);
+        self.west.set_voltage(voltage);
+    }
+}
+/// UNIMPLEMENTED
 pub struct MecanumKinematics {
     pub left: MotorGroup,
     pub right: MotorGroup,
+    left_drive_bool:bool,
+    right_drive_bool:bool,
 }
 impl Kinematics for MecanumKinematics {
     fn opc_drive(&mut self, controller_state: &ControllerState) { /* ... */ }
     fn stop(&mut self) { /* ... */ }
-    fn turn(&mut self, target_heading: f64, current_heading: f64) { /* ... */ }
-    fn drive(&mut self, target_distance: f64, distance_traveled: f64) { /* ... */ }
-}
 
+    fn set_voltage(&mut self, voltage:f64) {
+        self.left.set_voltage(voltage);
+        self.right.set_voltage(voltage);
+    }
+}
+/// UNIMPLEMENTED
 pub struct MecomniKinematics {
     pub left: MotorGroup,
     pub right: MotorGroup,
+    left_drive_bool:bool,
+    right_drive_bool:bool,
 }
 impl Kinematics for MecomniKinematics {
-    fn opc_drive(&mut self, controller_state: &ControllerState) { /* ... */ }
+    fn opc_drive(&mut self, controller_state: &ControllerState) {}
     fn stop(&mut self) { /* ... */ }
-    fn turn(&mut self, target_heading: f64, current_heading: f64) { /* ... */ }
-    fn drive(&mut self, target_distance: f64, distance_traveled: f64) { /* ... */ }
+
+    fn set_voltage(&mut self, voltage:f64) {
+        self.left.set_voltage(voltage);
+        self.right.set_voltage(voltage);
+    }
 }
 
-// ── One generic Drivetrain, parameterized only by drive style
 pub struct Drivetrain<K: Kinematics> {
     kinematics: K,
-    gear_ratio: f64,
+    external_gear_ratio: f64,
     wheel_size: f64,
     gear_set: Gearset,
     pid: Option<MotorController>,
+    heading: Option<Heading>, // Initialized on Use
+    spline: Option<Spline>, // Initialized on Use
 }
 
 impl<K: Kinematics> Drivetrain<K> { //Global Drivetrain Functions
-    pub fn new(kinematics: K, gear_ratio: f64, wheel_size: f64, gear_set: Gearset) -> Self {
-        Self { kinematics, gear_ratio, wheel_size, gear_set, pid: None }
+    pub fn new(kinematics: K, external_gear_ratio: f64, wheel_size: f64, gear_set: Gearset) -> Self {
+        Self { kinematics, external_gear_ratio, wheel_size, gear_set, pid: None, heading: None, spline: None }
     }
 
     pub fn opc_drive(&mut self, controller_state: &ControllerState) {
@@ -104,18 +163,24 @@ impl<K: Kinematics> Drivetrain<K> { //Global Drivetrain Functions
     pub fn stop(&mut self) {
         self.kinematics.stop();
     }
-    /// Caller supplies current heading (from whatever sensor they've set up)
-    pub fn turn(&mut self, target_heading: f64, current_heading: f64) {
-        self.kinematics.turn(target_heading, current_heading);
-    }
-    /// Caller supplies distance traveled (from whatever sensor they've set up)
-    pub fn drive(&mut self, target_distance: f64, distance_traveled: f64) {
-        self.kinematics.drive(target_distance, distance_traveled);
+
+
+    fn set_voltage(&mut self, voltage:f64){
+        self.kinematics.set_voltage(voltage);
     }
     pub fn set_pid(&mut self, pid: MotorController) {
         self.pid = Some(pid);
     }
-    pub fn clear_pid(&mut self) {
-        self.pid = None;
+    pub fn set_heading(&mut self, heading: Heading){
+        self.heading = Some(heading);
     }
+    pub fn set_spline(&mut self, spline: Spline){
+        self.spline = Some(spline);
+    }
+
+    // fn drive(&mut self, dir: Direction);
+    // fn drive_to(&mut self, target: Spline);
+    // fn drive_for(&mut self, target:f64, dir:Direction);
+
+
 }

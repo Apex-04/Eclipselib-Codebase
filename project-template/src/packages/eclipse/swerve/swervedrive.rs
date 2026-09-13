@@ -8,3 +8,13 @@
 /*    Description: Swervedrive                      */
 /*                                                  */
 /* ------------------------------------------------ */
+
+use crate::packages::eclipse::{software::spline::Spline, swerve::module::SwerveModule};
+
+pub struct QuadSwerveDrive{
+    front_left: SwerveModule,
+    front_right: SwerveModule,
+    back_left: SwerveModule,
+    back_right: SwerveModule,
+    spline: Spline
+}

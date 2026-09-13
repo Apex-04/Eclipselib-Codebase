@@ -9,3 +9,13 @@
 /*                 by the rest of eclipselib        */
 /*                                                  */
 /* ------------------------------------------------ */
+
+pub struct Heading{
+    angle: f64
+}
+
+impl Heading{
+    pub fn new(&mut self, angle: f64)->Self{
+        Self{angle}
+    }
+}

@@ -8,3 +8,13 @@
 /*    Description: Azimuth Rotation Sensor          */
 /*                                                  */
 /* ------------------------------------------------ */
+
+use vexide::smart::rotation::RotationSensor;
+
+use crate::packages::eclipse::software::heading::Heading;
+
+pub struct Azimuth{
+    rotation: RotationSensor,
+    cur_heading: Heading,
+    prv_heading: Heading
+}
