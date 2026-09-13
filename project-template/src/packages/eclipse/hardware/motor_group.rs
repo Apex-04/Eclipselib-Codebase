@@ -4,7 +4,7 @@
 /*    File: motor_group.rs                          */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Aug 6th 2026 5:20              */
+/*    Date Modified: Sep 13th 2026 02:00            */
 /*    Description: Implementing Motorgoup           */
 /*                                                  */
 /* ------------------------------------------------ */

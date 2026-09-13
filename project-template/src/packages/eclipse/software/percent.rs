@@ -4,7 +4,7 @@
 /*    File: percent.rs                              */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Sep 10th 2026 13:00              */
-/*    Date Modified: Sep 10th 2026 13:00             */
+/*    Date Modified: Sep 13th 2026 02:00            */
 /*    Description: Hold a percentage value          */
 /*                                                  */
 /* ------------------------------------------------ */
