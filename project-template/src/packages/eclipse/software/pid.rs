@@ -72,7 +72,7 @@ pub fn calc_gains(ku: f64, tu: f64, mode: i8) -> (f64, f64, f64) {
 }
 
 
-pub struct MotorController{
+pub struct PIDController{
     kp: f64,
     ki: f64,
     kd: f64,
@@ -81,7 +81,7 @@ pub struct MotorController{
     prv_error: f64,
 
 }
-impl MotorController{
+impl PIDController{
     pub fn new(&mut self, kp:f64, ki:f64, kd:f64) -> Self{
         Self{
             kp,

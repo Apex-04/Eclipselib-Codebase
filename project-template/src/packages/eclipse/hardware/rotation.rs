@@ -9,6 +9,7 @@
 /*                                                  */
 /* ------------------------------------------------ */
 
+/* THIS FILE IS RESERVED FOR FUTURE USE, AS ROTATION SENSOR IS NOT IMPLEMENTED */
 pub struct RotationSensor{
 
 }

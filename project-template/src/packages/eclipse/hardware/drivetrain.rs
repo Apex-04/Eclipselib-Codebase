@@ -91,7 +91,7 @@ impl Kinematics for TankKinematics {
 }
 
 /// UNIMPLEMENTED
-pub struct XKinematics {
+struct XKinematics {
     pub east: MotorGroup,
     pub west: MotorGroup,
     west_drive_bool:bool,
@@ -110,7 +110,7 @@ impl Kinematics for XKinematics {
     }
 }
 /// UNIMPLEMENTED
-pub struct MecanumKinematics {
+struct MecanumKinematics {
     pub left: MotorGroup,
     pub right: MotorGroup,
     left_drive_bool:bool,
@@ -165,7 +165,7 @@ impl<K: Kinematics> Drivetrain<K> { //Global Drivetrain Functions
     }
 
 
-    fn set_voltage(&mut self, voltage:f64){
+    pub fn set_voltage(&mut self, voltage:f64){
         self.kinematics.set_voltage(voltage);
     }
     pub fn set_pid(&mut self, pid: MotorController) {
