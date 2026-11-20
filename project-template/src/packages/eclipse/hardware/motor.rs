@@ -8,8 +8,10 @@
 /*    Description: extending functionality of       */
 /*                 VEX V5 Smart Motors              */
 /* ------------------------------------------------ */
-use vexide::{prelude::{Motor, *}, smart::{PortError, SmartPort, ai_vision::AprilTagFamily, motor::BrakeMode}};
-use crate::packages::eclipse::{self, software::{percent::Pct, pid::MotorController}};
+// src/packages/eclipse/hardware/motor.rs
+
+use vexide::{prelude::{Motor, *}, smart::{SmartPort, motor::BrakeMode}};
+use crate::packages::eclipse::{self, software::{percent::Pct, pid::PIDController}};
 
 /* Example Implementation
  *
@@ -18,51 +20,50 @@ use crate::packages::eclipse::{self, software::{percent::Pct, pid::MotorControll
  *
  *
  *
+ *
  */
-
 
 pub struct SmartMotor {
     motor: vexide::prelude::Motor,
-    motor_controller: Option<eclipse::software::pid::MotorController>,
+    motor_controller: Option<PIDController>,
     encoder: Option<eclipse::hardware::rotation::RotationSensor>, // Encoder Defaults to Motor Encoder
-    target_voltage: f64
+    target_voltage: f64,
 }
 
 impl SmartMotor {
-
-    pub fn new(port: SmartPort, ratio:Gearset, is_reversed:bool, target_voltage:f64) -> Self {
-        let dir = if is_reversed {Direction::Forward} else{Direction::Reverse};
+    pub fn new(port: SmartPort, ratio: Gearset, is_reversed: bool, target_voltage: f64) -> Self {
+        let dir = if is_reversed { Direction::Forward } else { Direction::Reverse };
         Self {
             motor: Motor::new(port, ratio, dir),
             motor_controller: None,
             encoder: None,
-            target_voltage
-
+            target_voltage,
         }
     }
-    pub fn new_exp(port: SmartPort, is_reversed:bool, target_voltage:f64)-> Self{
-        let dir = if is_reversed {Direction::Forward} else{Direction::Reverse};
+
+    pub fn new_exp(port: SmartPort, is_reversed: bool, target_voltage: f64) -> Self {
+        let dir = if is_reversed { Direction::Forward } else { Direction::Reverse };
 
         Self {
             motor: Motor::new_exp(port, dir),
             motor_controller: None,
             encoder: None,
-            target_voltage
+            target_voltage,
         }
     }
 
-    pub fn set_voltage(&mut self, voltage:f64){
+    pub fn set_voltage(&mut self, voltage: f64) {
         let _ = self.motor.set_voltage(voltage);
     }
 
-    pub fn spin(&mut self, reversed:bool){
-
-        if reversed{
-            let _ = self.motor.set_voltage(-1.0*self.target_voltage);
-        } else{
+    pub fn spin(&mut self, reversed: bool) {
+        if reversed {
+            let _ = self.motor.set_voltage(-1.0 * self.target_voltage);
+        } else {
             let _ = self.motor.set_voltage(self.target_voltage);
         }
     }
+
     pub fn stop(&mut self, mode: Option<BrakeMode>) {
         let _ = self.motor.brake(mode.unwrap_or(BrakeMode::Brake));
     }
@@ -70,6 +71,4 @@ impl SmartMotor {
     // pub fn spin_for(&mut self, ){}
     // ///Utilize PID to spin to a certain position
     // pub fn spin_to(&mut self, ){}
-
-
 }

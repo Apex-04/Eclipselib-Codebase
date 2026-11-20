@@ -109,7 +109,7 @@ impl PIDController{
           // Store error for next iteration
           self.prv_error = error;
           // Calculate PID output
-          let output = self.kp * error + self.ki * self.integral + self.kd * derivative;
+          let output = (self.kp * error) + (self.ki * self.integral) + (self.kd * derivative);
           output
       }
 

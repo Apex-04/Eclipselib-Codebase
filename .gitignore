@@ -97,3 +97,4 @@ $RECYCLE.BIN/
 .direnv/
 
 # Ignore reference code from pre-rewirte
+/pre-rewritre

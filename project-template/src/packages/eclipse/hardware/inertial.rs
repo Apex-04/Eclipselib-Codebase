@@ -8,58 +8,43 @@
 /*    Description: reading the VEX Inertial Sesnor  */
 /*                                                  */
 /* ------------------------------------------------ */
+// src/packages/eclipse/hardware/inertial.rs
 
-/* Example Implementation
- *
- *
- *
- *
- *
- *
- */
+use vexide::{prelude::*, math::Angle, smart::SmartPort};
 
-use vexide::smart::{SmartPort, imu::InertialSensor};
-use std::time::Instant;
-
-struct VexInertial{
-    last_heading: f64,
-    curr_heading: f64,
-    inertial: InertialSensor
-
+pub struct InertialWrapper {
+    pub inertial: InertialSensor,
+    pub curr_heading: Angle,
+    pub last_heading: Angle,
 }
-impl VexInertial{
-    pub fn new(port: SmartPort) -> Self{
+
+impl InertialWrapper {
+    pub async fn new(port: SmartPort) -> Self {
+        let inertial = InertialSensor::new(port);
         Self {
-        inertial: InertialSensor::new(SmartPort),
-        last_heading: 0.0,
-        curr_heading: 0.0
-    }}
-
-    pub fn angle(&mut self)->f64{
-        last_heading = curr_heading;
-        curr_heading = self.inertial.heading();
-        curr_heading
-    }
-    pub async fn calibrate(&mut self){
-        println!("Calibrating IMU");
-        _ = controller.try_set_text("Calibrating...", 1, 1);
-        let imu_calibration_start = Instant::now();
-
-        if imu.calibrate().await.is_err() {
-            eprintln!("Calibration fail!");
-            _ = controller.try_set_text("Calibration fail!    ", 1, 1);
-            return;
+            inertial,
+            curr_heading: Angle::ZERO,
+            last_heading: Angle::ZERO,
         }
-        self.curr_heading = 0.0;
-        self.last_heading = 0.0;
-        println!("Sensor was calibrated while facing: {:?}", status.physical_orientation());
     }
 
-    pub fn reset(&mut self){
-        self.inertial.reset_rotation();
+    pub async fn calibrate(&mut self) {
+        self.last_heading = self.curr_heading;
+        if let Ok(heading) = self.inertial.heading() {
+            self.curr_heading = heading;
+        }
 
+        if self.inertial.calibrate().await.is_err() {
+            println!("Calibration fail!");
+        } else if let Ok(status) = self.inertial.physical_orientation() {
+            println!("Sensor was calibrated while facing: {:?}", status);
+        }
     }
-    pub fn rotation(&mut self){
-        self.inertial.rotation();
+
+    pub fn update(&mut self) {
+        self.last_heading = self.curr_heading;
+        if let Ok(heading) = self.inertial.heading() {
+            self.curr_heading = heading;
+        }
     }
 }

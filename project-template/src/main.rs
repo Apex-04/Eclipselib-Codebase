@@ -1,57 +1,72 @@
 /* ------------------------------------------------ */
 /*                                                  */
-/*    Project: eclipselib                           */
+/*    Project: EclipseLib Template                  */
 /*    File: main.rs                                 */
-/*    Author: Andrew Bobay                          */
-/*    Date Created: Sep 23rd 2025 12:00PM           */
-/*    Date Modified: Aug 1st 2026 14:00             */
-/*    Description: Example Main file                */
+/*    Author: AUTHOR NAME                           */
+/*    Date Created: Nov 15th 2026 14:00             */
+/*    Date Modified: Nov 15th 2026 20:45            */
+/*    Description: Robot definition for blue robot  */
 /*                                                  */
 /* ------------------------------------------------ */
-
-// To build the file run command
-// cargo v5 build
-// to upload the file run the command
-// cargo v5 upload --slot # --release
+mod robot;
 
 use autons::{
     prelude::*,
-    simple::{SimpleSelect, route},
+    simple::{route, SimpleSelect},
 };
+use robot::Robot;
 use vexide::prelude::*;
-pub mod packages;
-
-struct Robot {}
 
 impl Robot {
-    async fn test_auto(&mut self) {}
+    async fn auto_one(&mut self) {
+        println!("Running an auto");
+    }
 }
 
 impl SelectCompete for Robot {
     async fn connected(&mut self) {
         println!("Pre-Initiated");
     }
-    async fn disconnected(&mut self) {
-        println!("Controller Disconnected")
-    }
-    async fn disabled(&mut self) {
-        println!("Awaiting Competition")
-    }
-    async fn driver(&mut self) {
-        println!("Driver!");
 
-        loop {}
+    async fn disconnected(&mut self) {
+        println!("Controller Disconnected");
+    }
+
+    async fn disabled(&mut self) {
+        println!("Awaiting Competition");
+    }
+
+    async fn driver(&mut self) {
+        println!("Driver Control Active!");
+
+        loop {
+            if let Ok(controller_state) = self.controller.state() {
+                self.drivetrain.opc_drive(&controller_state);
+            }
+
+            // Yield briefly to prevent busy-looping
+            vexide::time::sleep(core::time::Duration::from_millis(10)).await;
+        }
     }
 }
 
 #[vexide::main]
 async fn main(peripherals: Peripherals) {
-    let robot = Robot {};
+    println!("Initializing Robot Main Program...");
 
+    let (mut robot, display) = Robot::new(peripherals).await;
+
+    // Calibrate inertial sensor on startup
+    robot.inertial.calibrate().await;
+    println!("Robot Calibrated and Ready for Selection!");
+
+    // Launch competition control with SimpleSelect containing Skills, Quals, and Elims
     robot
         .compete(SimpleSelect::new(
-            peripherals.display,
-            [route!("Test Auto", Robot::test_auto)],
+            display,
+            [
+                route!("Auto 1", Robot::auto_one),
+            ],
         ))
         .await;
 }
