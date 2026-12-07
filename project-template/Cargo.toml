@@ -1,11 +1,9 @@
 [package]
-name = "project-template"
-version = "0.6.2" #Beta
+name = "project_template" # Change this to your program's name
+version = "1.0.0" # PRE RELEASE
 edition = "2024"
 
-[profile.release]
-opt-level = "z"
-lto = "fat"
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 # These fields configure default behavior for uploads with `cargo v5`.
 [package.metadata.v5]
@@ -15,5 +13,18 @@ icon = "cool-x"
 compress = true
 
 [dependencies]
-vexide = { version = "0.9.0-beta.1", features = ["full"] }
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+autons = "0.2.0"
+vexide = { version = "0.8.0", features = ["full", "default-sdk"] }
+
+
+# Muilt Robot setup, This is a way of doing a multi-robot setup for something like VEXU
+# simply just add a folder, and add the --bin {"name"} flag in your upload command
+#
+# If you are using this in V5 you won't have to edit the binaries
+
+# One binary per robot. Both share the ./packages folder.
+# Build one with: cargo v5 build --bin blue
+
+# [[bin]]
+# name = "blue"
+# path = "src/blue/main.rs"

@@ -1,72 +1,71 @@
-/* ------------------------------------------------ */
-/*                                                  */
-/*    Project: EclipseLib Template                  */
-/*    File: main.rs                                 */
-/*    Author: AUTHOR NAME                           */
-/*    Date Created: Nov 15th 2026 14:00             */
-/*    Date Modified: Nov 15th 2026 20:45            */
-/*    Description: Robot definition for blue robot  */
-/*                                                  */
-/* ------------------------------------------------ */
-mod robot;
-
 use autons::{
     prelude::*,
-    simple::{route, SimpleSelect},
+    simple::{SimpleSelect, route},
 };
+
+use vexide::{prelude::*, smart::motor::BrakeMode::{self, Brake}};
+use project_template::packages::eclipse::software::opcontrol;
+
+mod robot;
 use robot::Robot;
-use vexide::prelude::*;
 
 impl Robot {
-    async fn auto_one(&mut self) {
-        println!("Running an auto");
-    }
+    async fn test_auto(&mut self) {}
 }
 
 impl SelectCompete for Robot {
     async fn connected(&mut self) {
         println!("Pre-Initiated");
     }
-
     async fn disconnected(&mut self) {
-        println!("Controller Disconnected");
+        println!("Controller Disconnected")
     }
-
     async fn disabled(&mut self) {
-        println!("Awaiting Competition");
+        println!("Awaiting Competition")
     }
-
     async fn driver(&mut self) {
-        println!("Driver Control Active!");
+        println!("Driver!");
+
+        let mut lift_moving = false;
+        let mut claw_moving = false;
 
         loop {
-            if let Ok(controller_state) = self.controller.state() {
-                self.drivetrain.opc_drive(&controller_state);
-            }
+            let state = self.controller.state().unwrap_or_default();
 
-            // Yield briefly to prevent busy-looping
-            vexide::time::sleep(core::time::Duration::from_millis(10)).await;
-        }
+            // Tank drive with arcade control
+            // Left stick Y drives, right stick X turns
+            self.drivetrain.opc_drive(&state);
+
+            // Lift on the left shoulder buttons: L1 up, L2 down
+            opcontrol::basic_control(
+                &mut self.lift.lift_motor,
+                state.button_l1.is_pressed(),
+                state.button_l2.is_pressed(),
+                &mut lift_moving,
+                BrakeMode::Hold
+            );
+
+            // Claw on the right shoulder buttons: R1 open, R2 close
+            opcontrol::basic_control(
+                &mut self.lift.claw_motor,
+                state.button_r1.is_pressed(),
+                state.button_r2.is_pressed(),
+                &mut claw_moving,
+                BrakeMode::Hold,
+            );
+
+            vexide::time::sleep(core::time::Duration::from_millis(10)).await;        }
     }
 }
 
 #[vexide::main]
 async fn main(peripherals: Peripherals) {
-    println!("Initializing Robot Main Program...");
+    let (robot, display) = Robot::new(peripherals).await;
 
-    let (mut robot, display) = Robot::new(peripherals).await;
-
-    // Calibrate inertial sensor on startup
-    robot.inertial.calibrate().await;
-    println!("Robot Calibrated and Ready for Selection!");
-
-    // Launch competition control with SimpleSelect containing Skills, Quals, and Elims
     robot
         .compete(SimpleSelect::new(
             display,
-            [
-                route!("Auto 1", Robot::auto_one),
-            ],
+            [route!("Test Auto", Robot::test_auto)],
         ))
         .await;
 }
