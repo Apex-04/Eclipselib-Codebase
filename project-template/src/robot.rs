@@ -1,17 +1,14 @@
 use project_template::packages::eclipse::hardware::{
     drivetrain::{Drivetrain, TankKinematics},
+    motor::SmartMotor,
     motor_group::MotorGroup,
 };
 use vexide::prelude::*;
 
-pub struct LiftSubsystem {
-    pub lift_motor: MotorGroup,
-    pub claw_motor: MotorGroup,
-}
-
 pub struct Robot {
     pub drivetrain: Drivetrain<TankKinematics>,
-    pub lift: LiftSubsystem,
+    pub lift: SmartMotor,
+    pub claw: SmartMotor,
     pub controller: Controller,
 }
 
@@ -42,36 +39,13 @@ impl Robot {
         let kinematics = TankKinematics::new(left_motors, right_motors);
         let drivetrain = Drivetrain::new(kinematics, 42.0 / 60.0, 3.25, Gearset::Blue);
 
-        // --- Lift Subsystem ---
-        // Lift is 1 V5 motor with a Blue cartridge
-        let lift_motor = MotorGroup::new(
-            vec![Motor::new(
-                peripherals.port_15,
-                Gearset::Blue,
-                Direction::Reverse,
-            )],
-            None,
-            12.0,
-        );
-        // Claw is 1 V5 motor with a Green cartridge
-        let claw_motor = MotorGroup::new(
-            vec![Motor::new(
-                peripherals.port_2,
-                Gearset::Green,
-                Direction::Forward,
-            )],
-            None,
-            12.0,
-        );
-
-        let lift = LiftSubsystem {
-            lift_motor,
-            claw_motor,
-        };
+        let lift = SmartMotor::new(peripherals.port_15, Gearset::Red, false, 12.0);
+        let claw = SmartMotor::new(peripherals.port_2, Gearset::Green, false, 12.0);
 
         let robot = Self {
             drivetrain,
             lift,
+            claw,
             controller,
         };
 

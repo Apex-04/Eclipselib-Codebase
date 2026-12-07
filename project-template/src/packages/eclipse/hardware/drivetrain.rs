@@ -4,7 +4,7 @@
 /*    File: drivetain.rs                            */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Dec 6th 2026 20:44             */
+/*    Date Modified: Dec 7th 2026 10:50             */
 /*    Description: Drivetrains                      */
 /*                                                  */
 /* ------------------------------------------------ */
@@ -29,25 +29,23 @@ use vexide::{
     controller::ControllerState,
     math::{Angle, Direction::Forward},
     prelude::*,
+    smart::motor::BrakeMode,
 };
 
 use crate::packages::eclipse::{
     hardware::motor_group::MotorGroup,
-    software::{
-        percent::{Pct, PercentExt},
-        pid::PIDController,
-        spline::Spline,
-    },
+    software::{pid::PIDController, spline::Spline},
 };
 
 // ── The part that differs between drive styles:
 // how motor inputs get computed from stick input / desired heading/distance.
 pub trait Kinematics {
-    fn opc_drive(&mut self, controller_state: &ControllerState);
+    fn opc_drive(&mut self, state: &ControllerState);
     fn stop(&mut self);
     fn set_voltage(&mut self, voltage: f64);
 
     // fn turn_to(&mut self, target_heading: Angle);
+
     // fn turn_for(&mut self, target_heading: Angle);
     // fn drive(&mut self, dir: Direction);
     // fn drive_to(&mut self, target: Spline);
@@ -55,25 +53,27 @@ pub trait Kinematics {
 }
 
 pub struct TankKinematics {
-    pub left: MotorGroup,
-    pub right: MotorGroup,
+    left: MotorGroup,
+    right: MotorGroup,
     left_drive_bool: bool,
     right_drive_bool: bool,
+    motor_controller: Option<PIDController>,
 }
 
 impl TankKinematics {
-    pub fn new(left: MotorGroup, right: MotorGroup) -> Self {
+    pub fn new(left: MotorGroup, right: MotorGroup, motor_controller: PIDController) -> Self {
         Self {
             left,
             right,
             left_drive_bool: false,
             right_drive_bool: false,
+            motor_controller,
         }
     }
 }
 
 impl Kinematics for TankKinematics {
-    fn opc_drive(&mut self, controller_state: &ControllerState) {
+    fn opc_drive(&mut self, controller_state: &ControllerState, deadzone: f64) {
         // Stick values are -1.0 to 1.0. Deadzone is 5 percent.
         const DEADZONE: f64 = 0.05;
         const MAX_VOLTAGE: f64 = 12.0;
@@ -122,19 +122,16 @@ impl Kinematics for TankKinematics {
     }
 }
 
-/// UNIMPLEMENTED
-struct XKinematics {
-    pub east: MotorGroup,
-    pub west: MotorGroup,
-    west_drive_bool: bool,
-    east_drive_bool: bool,
+pub struct XKinematics {
+    east: MotorGroup,
+    west: MotorGroup,
 }
 
 impl Kinematics for XKinematics {
-    fn opc_drive(&mut self, _controller_state: &ControllerState) {
-        // Field-oriented control (axis 3, 4, translation on axis 1)
-    }
-    fn stop(&mut self) { /* ... */
+    fn opc_drive(&mut self, state: &ControllerState) {}
+    fn stop(&mut self) {
+        self.east.stop(BrakeMode::Brake);
+        self.west.stop(BrakeMode::Brake);
     }
 
     fn set_voltage(&mut self, voltage: f64) {
@@ -143,17 +140,13 @@ impl Kinematics for XKinematics {
     }
 }
 
-/// UNIMPLEMENTED
-struct MecanumKinematics {
-    pub left: MotorGroup,
-    pub right: MotorGroup,
-    left_drive_bool: bool,
-    right_drive_bool: bool,
+pub struct MecanumKinematics {
+    left: MotorGroup,
+    right: MotorGroup,
 }
 
 impl Kinematics for MecanumKinematics {
-    fn opc_drive(&mut self, _controller_state: &ControllerState) { /* ... */
-    }
+    fn opc_drive(&mut self, state: &ControllerState) {}
     fn stop(&mut self) { /* ... */
     }
 
@@ -163,24 +156,25 @@ impl Kinematics for MecanumKinematics {
     }
 }
 
-/// UNIMPLEMENTED
-pub struct MecomniKinematics {
-    pub left: MotorGroup,
-    pub right: MotorGroup,
-    left_drive_bool: bool,
-    right_drive_bool: bool,
-}
+// /// Drivetrain with 4 Mechanums and (At least) 2 Omnis
+// pub struct MecomniKinematics {
+//     pub left_mechanum: MotorGroup,
+//     pub left_drive: MotorGroup,
+//     pub right_mechanum: MotorGroup,
+//     pub right_drive: MotorGroup,
+// }
 
-impl Kinematics for MecomniKinematics {
-    fn opc_drive(&mut self, _controller_state: &ControllerState) {}
-    fn stop(&mut self) { /* ... */
-    }
+// impl Kinematics for MecomniKinematics {
+//     fn stop(&mut self) { /* ... */
+//     }
 
-    fn set_voltage(&mut self, voltage: f64) {
-        self.left.set_voltage(voltage);
-        self.right.set_voltage(voltage);
-    }
-}
+//     fn set_voltage(&mut self, voltage: f64) {
+//         self.left_mechanum.set_voltage(voltage);
+//         self.right_mechanum.set_voltage(voltage);
+//         self.left_drive.set_voltage(voltage);
+//         self.right_drive.set_voltage(voltage);
+//     }
+// }
 
 pub struct Drivetrain<K: Kinematics> {
     kinematics: K,

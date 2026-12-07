@@ -4,14 +4,18 @@
 /*    File: motor.rs                                */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Sep 13th 2026 02:00            */
+/*    Date Modified: Dec 7th 2026 10:50             */
 /*    Description: extending functionality of       */
 /*                 VEX V5 Smart Motors              */
 /* ------------------------------------------------ */
 // src/packages/eclipse/hardware/motor.rs
 
-use vexide::{prelude::{Motor, *}, smart::{SmartPort, motor::BrakeMode}};
-use crate::packages::eclipse::{self, software::{percent::Pct, pid::PIDController}};
+use vexide::{
+    prelude::{Motor, *},
+    smart::{SmartPort, motor::BrakeMode},
+};
+
+use crate::packages::eclipse::{self, software::pid::PIDController};
 
 /* Example Implementation
  *
@@ -26,28 +30,33 @@ use crate::packages::eclipse::{self, software::{percent::Pct, pid::PIDController
 pub struct SmartMotor {
     motor: vexide::prelude::Motor,
     motor_controller: Option<PIDController>,
-    encoder: Option<eclipse::hardware::rotation::RotationSensor>, // Encoder Defaults to Motor Encoder
     target_voltage: f64,
 }
 
 impl SmartMotor {
     pub fn new(port: SmartPort, ratio: Gearset, is_reversed: bool, target_voltage: f64) -> Self {
-        let dir = if is_reversed { Direction::Forward } else { Direction::Reverse };
+        let dir = if is_reversed {
+            Direction::Forward
+        } else {
+            Direction::Reverse
+        };
         Self {
             motor: Motor::new(port, ratio, dir),
             motor_controller: None,
-            encoder: None,
             target_voltage,
         }
     }
 
     pub fn new_exp(port: SmartPort, is_reversed: bool, target_voltage: f64) -> Self {
-        let dir = if is_reversed { Direction::Forward } else { Direction::Reverse };
+        let dir = if is_reversed {
+            Direction::Forward
+        } else {
+            Direction::Reverse
+        };
 
         Self {
             motor: Motor::new_exp(port, dir),
             motor_controller: None,
-            encoder: None,
             target_voltage,
         }
     }

@@ -37,7 +37,7 @@ impl SelectCompete for Robot {
             self.drivetrain.opc_drive(&state);
 
             // Lift on the left shoulder buttons: L1 up, L2 down
-            opcontrol::basic_control(
+            opcontrol::mtr_controller(
                 &mut self.lift.lift_motor,
                 state.button_l1.is_pressed(),
                 state.button_l2.is_pressed(),
@@ -46,7 +46,7 @@ impl SelectCompete for Robot {
             );
 
             // Claw on the right shoulder buttons: R1 open, R2 close
-            opcontrol::basic_control(
+            opcontrol::mtr_controller(
                 &mut self.lift.claw_motor,
                 state.button_r1.is_pressed(),
                 state.button_r2.is_pressed(),

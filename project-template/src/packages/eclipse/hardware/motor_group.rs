@@ -4,7 +4,7 @@
 /*    File: motor_group.rs                          */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Dec 6th 2026 20:44             */
+/*    Date Modified: Dec 7th 2026 10:50             */
 /*    Description: Implementing Motorgoup           */
 /*                                                  */
 /* ------------------------------------------------ */
@@ -14,10 +14,7 @@ use vexide::{
     smart::{SmartPort, motor::BrakeMode},
 };
 
-use crate::packages::eclipse::{
-    self,
-    software::{percent::Pct, pid::PIDController},
-};
+use crate::packages::eclipse::{self, software::pid::PIDController};
 
 /// Note for my dumb ass writing this, itterate through motors with
 /// for motor in self.motors.iter_mut(){ }
