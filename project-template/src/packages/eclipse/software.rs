@@ -11,7 +11,6 @@
 /* ------------------------------------------------ */
 
 pub mod measurements;
-pub mod opcontrol;
 pub mod percent;
 pub mod pid;
 pub mod spline;

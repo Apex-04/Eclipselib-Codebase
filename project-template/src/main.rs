@@ -2,9 +2,10 @@ use autons::{
     prelude::*,
     simple::{SimpleSelect, route},
 };
-
-use vexide::{prelude::*, smart::motor::BrakeMode::{self, Brake}};
-use project_template::packages::eclipse::software::opcontrol;
+use vexide::{
+    prelude::*,
+    smart::motor::BrakeMode::{self},
+};
 
 mod robot;
 use robot::Robot;
@@ -26,8 +27,9 @@ impl SelectCompete for Robot {
     async fn driver(&mut self) {
         println!("Driver!");
 
-        let mut lift_moving = false;
+        let mut claw_was_pressed = false;
         let mut claw_moving = false;
+        let mut lift_moving = false;
 
         loop {
             let state = self.controller.state().unwrap_or_default();
@@ -35,26 +37,24 @@ impl SelectCompete for Robot {
             // Tank drive with arcade control
             // Left stick Y drives, right stick X turns
             self.drivetrain.opc_drive(&state);
-
             // Lift on the left shoulder buttons: L1 up, L2 down
-            opcontrol::mtr_controller(
-                &mut self.lift.lift_motor,
+            self.lift.mtr_controller(
                 state.button_l1.is_pressed(),
                 state.button_l2.is_pressed(),
                 &mut lift_moving,
-                BrakeMode::Hold
+                BrakeMode::Hold,
             );
 
-            // Claw on the right shoulder buttons: R1 open, R2 close
-            opcontrol::mtr_controller(
-                &mut self.lift.claw_motor,
+            // Claw toggle on R1
+            self.claw.mtr_toggle(
                 state.button_r1.is_pressed(),
-                state.button_r2.is_pressed(),
+                &mut claw_was_pressed,
                 &mut claw_moving,
                 BrakeMode::Hold,
             );
 
-            vexide::time::sleep(core::time::Duration::from_millis(10)).await;        }
+            vexide::time::sleep(core::time::Duration::from_millis(10)).await;
+        }
     }
 }
 

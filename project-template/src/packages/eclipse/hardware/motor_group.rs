@@ -43,7 +43,7 @@ impl MotorGroup {
     }
 
     /// Set the brake mode that `stop(None)` uses
-    pub fn brake(&mut self, mode: BrakeMode) {
+    pub fn set_default_brake_mode(&mut self, mode: BrakeMode) {
         self.brake_mode = mode;
     }
 
@@ -63,11 +63,85 @@ impl MotorGroup {
         }
     }
 
-    /// Stop the motors. Uses the given mode, or the stored brake mode if None.
+    /// Stop the motors. Uses the given mode, or the default brake mode if None.
     pub fn stop(&mut self, mode: Option<BrakeMode>) {
         let mode = mode.unwrap_or(self.brake_mode);
         for motor in self.motors.iter_mut() {
             let _ = motor.brake(mode);
         }
+    }
+
+    /* ----------------- Op Control ----------------- */
+
+    /// Basic hold-to-run control for a MotorGroup
+    pub fn mtr_controller(
+        &mut self,
+        forward: bool,
+        reverse: bool,
+        moving: &mut bool,
+        brake_mode: BrakeMode,
+    ) {
+        if forward {
+            self.spin(false);
+            *moving = true;
+        } else if reverse {
+            self.spin(true);
+            *moving = true;
+        } else if *moving {
+            // Brake once. Braking every loop would keep resetting the hold position.
+            self.stop(Some(brake_mode));
+            *moving = false;
+        }
+    }
+
+    /// Toggle the group on and off with one button
+    pub fn mtr_toggle(
+        &mut self,
+        btn: bool,
+        was_pressed: &mut bool,
+        is_moving: &mut bool,
+        reversed: bool,
+        brake_mode: BrakeMode,
+    ) {
+        // Act only on a new press
+        if btn && !*was_pressed {
+            *is_moving = !*is_moving;
+            if *is_moving {
+                self.spin(reversed);
+            } else {
+                self.stop(Some(brake_mode));
+            }
+        }
+        *was_pressed = btn;
+    }
+
+    // mtr_macros set a specific Motor to bind a given distance target to a button on the controller (Helpful on a lift)
+    //     pub fn mtr_macro(
+    //         &mut self,
+    //         btn: bool,
+    //         target: f64,
+    //         encoder: Option<RotationSensor>,
+    //     ) {
+    //     }
+
+    /* AUTON */
+    /// Set every motor's position back to zero
+    pub fn reset_position(&mut self) {
+        for motor in self.motors.iter_mut() {
+            let _ = motor.reset_position();
+        }
+    }
+
+    /// Average position of all the motors, in degrees
+    pub fn position_degrees(&self) -> f64 {
+        if self.motors.is_empty() {
+            return 0.0;
+        }
+        let total: f64 = self
+            .motors
+            .iter()
+            .map(|m| m.position().map(|p| p.as_degrees()).unwrap_or(0.0))
+            .sum();
+        total / self.motors.len() as f64
     }
 }

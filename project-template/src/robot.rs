@@ -36,7 +36,7 @@ impl Robot {
             12.0,
         );
 
-        let kinematics = TankKinematics::new(left_motors, right_motors);
+        let kinematics = TankKinematics::new(left_motors, right_motors, None);
         let drivetrain = Drivetrain::new(kinematics, 42.0 / 60.0, 3.25, Gearset::Blue);
 
         let lift = SmartMotor::new(peripherals.port_15, Gearset::Red, false, 12.0);
