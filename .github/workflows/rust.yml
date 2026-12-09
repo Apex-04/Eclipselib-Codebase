@@ -21,11 +21,7 @@ jobs:
           components: rust-src
 
       - name: Check
-        uses: actions-rs/cargo@v1
-        with:
-          command: check
-          args: --target=armv7a-vex-v5 -Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem
-          working-directory: project-template
+        run: cargo check --target=armv7a-vex-v5 -Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem
 
   test:
     name: Test
@@ -45,7 +41,4 @@ jobs:
           components: rust-src
 
       - name: Test
-        uses: actions-rs/cargo@v1
-        with:
-          command: test
-          working-directory: project-template
+        run: cargo test
