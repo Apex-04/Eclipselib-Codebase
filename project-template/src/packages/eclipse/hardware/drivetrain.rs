@@ -25,16 +25,13 @@
 );
 drivetrain.set_track_width(12.5); // inches. Needed for turn_for
 drivetrain.set_wheelbase(12.5);   // inches. Also needed for x-drive and mecanum turn_for
+drivetrain.set_pid(PIDController::new(0.05, 0.0, 0.0)); // optional. Without it, moves use the built-in P loop
 drivetrain.drive_for(24.0, Direction::Forward).await?;
 drivetrain.turn_for(90.0).await?;                  // positive is clockwise
 drivetrain.strafe_for(12.0, Side::Right).await?;   // x-drive and mecanum only
 */
 
-use core::{
-    f64::consts::{PI, SQRT_2},
-    time::Duration,
-};
-use std::time::Instant;
+use core::f64::consts::{PI, SQRT_2};
 
 use vexide::{
     controller::ControllerState,
@@ -45,16 +42,12 @@ use vexide::{
 
 use crate::packages::eclipse::{
     hardware::motor_group::MotorGroup,
-    software::{measurements::inches_to_degrees, pid::PIDController, spline::Spline},
+    software::{
+        measurements::inches_to_degrees,
+        pid::{MOVE_MAX_VOLTS, MoveLoop, PIDController},
+        spline::Spline,
+    },
 };
-
-// Tuning for the autonomous moves
-const AUTO_MAX_VOLTS: f64 = 12.0;
-const AUTO_MIN_VOLTS: f64 = 1.5; // Lowest voltage that still moves the robot
-const AUTO_KP: f64 = 0.05; // Volts per degree of error
-const AUTO_TOLERANCE_DEG: f64 = 10.0; // Motor degrees. About 0.2 inches on 3.25 in wheels
-const AUTO_SETTLE_TIME: Duration = Duration::from_millis(150);
-const AUTO_TIMEOUT: Duration = Duration::from_secs(5);
 
 // Mecanum wheels slip when strafing. 1.0 is perfect.
 // Drive 24 inches sideways, measure it, and set this to measured / 24.
@@ -491,6 +484,7 @@ impl<K: Kinematics> Drivetrain<K> {
         self.kinematics.set_voltage(voltage);
     }
 
+    /// Use this PID for drive_for, strafe_for, and turn_for instead of the built-in P loop
     pub fn set_pid(&mut self, pid: PIDController) {
         self.pid = Some(pid);
     }
@@ -519,7 +513,7 @@ impl<K: Kinematics> Drivetrain<K> {
     /// Start driving in a direction. Call stop() to end it.
     pub fn drive(&mut self, dir: Direction) {
         self.kinematics
-            .apply(Axis::Drive, AUTO_MAX_VOLTS * direction_sign(dir));
+            .apply(Axis::Drive, MOVE_MAX_VOLTS * direction_sign(dir));
     }
 
     /// Start moving sideways. Call stop() to end it.
@@ -528,7 +522,7 @@ impl<K: Kinematics> Drivetrain<K> {
             return Err(DriveError::CantStrafe);
         }
         self.kinematics
-            .apply(Axis::Strafe, AUTO_MAX_VOLTS * side.sign());
+            .apply(Axis::Strafe, MOVE_MAX_VOLTS * side.sign());
         Ok(())
     }
 
@@ -561,37 +555,15 @@ impl<K: Kinematics> Drivetrain<K> {
         Ok(())
     }
 
-    // Move until the target is reached, then stop.
-    // Target is in motor degrees. Uses a simple P loop.
+    // Move until the target is reached, then stop. Target is in motor degrees.
     async fn run_axis(&mut self, axis: Axis, target: f64) {
         self.kinematics.reset_encoders();
 
-        let start = Instant::now();
-        let mut settled_since: Option<Instant> = None;
-
-        while start.elapsed() < AUTO_TIMEOUT {
-            let error = target - self.kinematics.travel(axis);
-
-            if error.abs() < AUTO_TOLERANCE_DEG {
-                // Close enough. Stop pushing and see if it stays here.
-                let since = *settled_since.get_or_insert_with(Instant::now);
-                if since.elapsed() >= AUTO_SETTLE_TIME {
-                    break;
-                }
-                self.kinematics.apply(axis, 0.0);
-            } else {
-                settled_since = None;
-                // Speed grows with the error, but never goes under the min or over the max
-                let volts = (error * AUTO_KP)
-                    .abs()
-                    .clamp(AUTO_MIN_VOLTS, AUTO_MAX_VOLTS)
-                    .copysign(error);
-                self.kinematics.apply(axis, volts);
-            }
-
+        let mut mv = MoveLoop::new(self.pid.as_mut());
+        while let Some(volts) = mv.step(target, self.kinematics.travel(axis), self.pid.as_mut()) {
+            self.kinematics.apply(axis, volts);
             sleep(Motor::WRITE_INTERVAL).await;
         }
-
         self.kinematics.stop();
     }
 }

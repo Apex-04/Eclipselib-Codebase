@@ -4,7 +4,7 @@
 /*    File: motor.rs                                */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Dec 7th 2026 10:50             */
+/*    Date Modified: Dec 11th 2026 11:30            */
 /*    Description: extending functionality of       */
 /*                 VEX V5 Smart Motors              */
 /* ------------------------------------------------ */
@@ -15,7 +15,7 @@ use vexide::{
     smart::{SmartPort, motor::BrakeMode},
 };
 
-use crate::packages::eclipse::{self, software::pid::PIDController};
+use crate::packages::eclipse::software::pid::{MoveLoop, PIDController};
 
 /* Example Implementation
  *
@@ -69,6 +69,11 @@ impl SmartMotor {
         self.brake_mode = mode;
     }
 
+    /// Use this PID for `spin_for` instead of the built-in P loop
+    pub fn set_pid(&mut self, pid: PIDController) {
+        self.motor_controller = Some(pid);
+    }
+
     pub fn set_voltage(&mut self, voltage: f64) {
         let _ = self.motor.set_voltage(voltage);
     }
@@ -81,13 +86,40 @@ impl SmartMotor {
         }
     }
 
+    /// Spin the motor by a number of degrees, then stop. Negative spins in reverse.
+    /// `external_gear_ratio` is motor turns per mechanism turn. None means 1.0.
+    pub async fn spin_for(
+        &mut self,
+        degrees: f64,
+        external_gear_ratio: Option<f64>,
+        brake_mode: Option<BrakeMode>,
+    ) {
+        let target = degrees * external_gear_ratio.unwrap_or(1.0);
+        // Measure from where the motor is now, so no position reset is needed
+        let start_position = self.position_degrees();
+
+        let mut mv = MoveLoop::new(self.motor_controller.as_mut());
+        while let Some(volts) = mv.step(
+            target,
+            self.position_degrees() - start_position,
+            self.motor_controller.as_mut(),
+        ) {
+            self.set_voltage(volts);
+            sleep(Motor::WRITE_INTERVAL).await;
+        }
+        self.stop(brake_mode);
+    }
+
     /// Stop the motor. Uses the given mode, or the default brake mode if None.
     pub fn stop(&mut self, mode: Option<BrakeMode>) {
         let _ = self.motor.brake(mode.unwrap_or(self.brake_mode));
     }
 
-    // ///Utilize PID to spin for a certain amount of time
-    // pub fn spin_for(&mut self, ){}
+    /// Motor position in degrees
+    pub fn position_degrees(&self) -> f64 {
+        self.motor.position().map(|p| p.as_degrees()).unwrap_or(0.0)
+    }
+
     // ///Utilize PID to spin to a certain position
     // pub fn spin_to(&mut self, ){}
 

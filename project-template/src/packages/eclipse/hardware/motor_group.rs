@@ -4,17 +4,17 @@
 /*    File: motor_group.rs                          */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Dec 7th 2026 10:50             */
+/*    Date Modified: Dec 11th 2026 11:30            */
 /*    Description: Implementing Motorgoup           */
 /*                                                  */
 /* ------------------------------------------------ */
 // src/packages/eclipse/hardware/motor_group.rs
 use vexide::{
     prelude::{Motor, *},
-    smart::{SmartPort, motor::BrakeMode},
+    smart::motor::BrakeMode,
 };
 
-use crate::packages::eclipse::{self, software::pid::PIDController};
+use crate::packages::eclipse::software::pid::{MoveLoop, PIDController};
 
 /// Note for my dumb ass writing this, itterate through motors with
 /// for motor in self.motors.iter_mut(){ }
@@ -47,6 +47,11 @@ impl MotorGroup {
         self.brake_mode = mode;
     }
 
+    /// Use this PID for `spin_for` instead of the built-in P loop
+    pub fn set_pid(&mut self, pid: PIDController) {
+        self.motor_controller = Some(pid);
+    }
+
     pub fn set_voltage(&mut self, voltage: f64) {
         for motor in self.motors.iter_mut() {
             let _ = motor.set_voltage(voltage);
@@ -61,6 +66,30 @@ impl MotorGroup {
                 let _ = motor.set_voltage(self.target_voltage);
             }
         }
+    }
+
+    /// Spin the group by a number of degrees, then stop. Negative spins in reverse.
+    /// `external_gear_ratio` is motor turns per mechanism turn. None means 1.0.
+    pub async fn spin_for(
+        &mut self,
+        degrees: f64,
+        external_gear_ratio: Option<f64>,
+        brake_mode: Option<BrakeMode>,
+    ) {
+        let target = degrees * external_gear_ratio.unwrap_or(1.0);
+        // Measure from where the motors are now, so no position reset is needed
+        let start_position = self.position_degrees();
+
+        let mut mv = MoveLoop::new(self.motor_controller.as_mut());
+        while let Some(volts) = mv.step(
+            target,
+            self.position_degrees() - start_position,
+            self.motor_controller.as_mut(),
+        ) {
+            self.set_voltage(volts);
+            sleep(Motor::WRITE_INTERVAL).await;
+        }
+        self.stop(brake_mode);
     }
 
     /// Stop the motors. Uses the given mode, or the default brake mode if None.

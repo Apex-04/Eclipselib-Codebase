@@ -1,3 +1,4 @@
+// You will need to change "project_template to whatever your project name is"
 use project_template::packages::eclipse::hardware::{
     drivetrain::{Drivetrain, TankKinematics},
     motor::SmartMotor,
