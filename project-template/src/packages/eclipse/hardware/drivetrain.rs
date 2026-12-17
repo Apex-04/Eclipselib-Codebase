@@ -4,7 +4,7 @@
 /*    File: drivetain.rs                            */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Dec 7th 2026 10:50             */
+/*    Date Modified: Dec 17th 2026 15:00            */
 /*    Description: Drivetrains                      */
 /*                                                  */
 /* ------------------------------------------------ */
@@ -219,8 +219,8 @@ impl Kinematics for TankKinematics {
     }
 
     fn travel(&self, axis: Axis) -> f64 {
-        let left = self.left.position_degrees();
-        let right = self.right.position_degrees();
+        let left = self.left.position();
+        let right = self.right.position();
         match axis {
             Axis::Drive => (left + right) / 2.0,
             Axis::Turn => (left - right) / 2.0,
@@ -247,7 +247,7 @@ impl Kinematics for TankKinematics {
 }
 
 /* ----------------- X-Drive ----------------- */
-
+/*
 // Four wheels on the corners, each turned 45 degrees from the robot's front
 pub struct XKinematics {
     front_left: MotorGroup,
@@ -340,10 +340,10 @@ impl Kinematics for XKinematics {
     }
 
     fn travel(&self, axis: Axis) -> f64 {
-        let fl = self.front_left.position_degrees();
-        let fr = self.front_right.position_degrees();
-        let bl = self.back_left.position_degrees();
-        let br = self.back_right.position_degrees();
+        let fl = self.front_left.position();
+        let fr = self.front_right.position();
+        let bl = self.back_left.position();
+        let br = self.back_right.position();
         match axis {
             Axis::Drive => (fl + fr + bl + br) / 4.0,
             Axis::Strafe => (fl - fr - bl + br) / 4.0,
@@ -371,9 +371,9 @@ impl Kinematics for XKinematics {
         }
     }
 }
-
+*/
 /* ----------------- Mecanum ----------------- */
-
+/*
 // Drives the same as X-drive. Only the distance math is different,
 // so this holds an XKinematics and passes the calls to it.
 pub struct MecanumKinematics {
@@ -436,7 +436,7 @@ impl Kinematics for MecanumKinematics {
         }
     }
 }
-
+*/
 /* ----------------- Drivetrain ----------------- */
 
 pub struct Drivetrain<K: Kinematics> {

@@ -4,7 +4,7 @@
 /*    File: motor_group.rs                          */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Dec 11th 2026 11:30            */
+/*    Date Modified: Dec 17th 2026 15:00            */
 /*    Description: Implementing Motorgoup           */
 /*                                                  */
 /* ------------------------------------------------ */
@@ -78,12 +78,30 @@ impl MotorGroup {
     ) {
         let target = degrees * external_gear_ratio.unwrap_or(1.0);
         // Measure from where the motors are now, so no position reset is needed
-        let start_position = self.position_degrees();
+        let start_position = self.position();
 
         let mut mv = MoveLoop::new(self.motor_controller.as_mut());
         while let Some(volts) = mv.step(
             target,
-            self.position_degrees() - start_position,
+            self.position() - start_position,
+            self.motor_controller.as_mut(),
+        ) {
+            self.set_voltage(volts);
+            sleep(Motor::WRITE_INTERVAL).await;
+        }
+        self.stop(brake_mode);
+    }
+
+    /// Spin the group to an absolute position in degrees, then stop.
+    pub async fn spin_to(
+        &mut self,
+        target_degrees: f64,
+        brake_mode: Option<BrakeMode>,
+    ) {
+        let mut mv = MoveLoop::new(self.motor_controller.as_mut());
+        while let Some(volts) = mv.step(
+            target_degrees,
+            self.position(),
             self.motor_controller.as_mut(),
         ) {
             self.set_voltage(volts);
@@ -162,7 +180,7 @@ impl MotorGroup {
     }
 
     /// Average position of all the motors, in degrees
-    pub fn position_degrees(&self) -> f64 {
+    pub fn position(&self) -> f64 {
         if self.motors.is_empty() {
             return 0.0;
         }

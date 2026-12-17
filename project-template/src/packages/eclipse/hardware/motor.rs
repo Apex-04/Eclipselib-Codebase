@@ -4,7 +4,7 @@
 /*    File: motor.rs                                */
 /*    Author: Andrew Bobay                          */
 /*    Date Created: Aug 1st 2026 14:00              */
-/*    Date Modified: Dec 11th 2026 11:30            */
+/*    Date Modified: Dec 17th 2026 15:00            */
 /*    Description: extending functionality of       */
 /*                 VEX V5 Smart Motors              */
 /* ------------------------------------------------ */
@@ -96,12 +96,12 @@ impl SmartMotor {
     ) {
         let target = degrees * external_gear_ratio.unwrap_or(1.0);
         // Measure from where the motor is now, so no position reset is needed
-        let start_position = self.position_degrees();
+        let start_position = self.position();
 
         let mut mv = MoveLoop::new(self.motor_controller.as_mut());
         while let Some(volts) = mv.step(
             target,
-            self.position_degrees() - start_position,
+            self.position() - start_position,
             self.motor_controller.as_mut(),
         ) {
             self.set_voltage(volts);
@@ -109,6 +109,23 @@ impl SmartMotor {
         }
         self.stop(brake_mode);
     }
+    /// Spin the motor to an absolute position in degrees, then stop.
+      pub async fn spin_to(
+          &mut self,
+          target_degrees: f64,
+          brake_mode: Option<BrakeMode>,
+      ) {
+          let mut mv = MoveLoop::new(self.motor_controller.as_mut());
+          while let Some(volts) = mv.step(
+              target_degrees,
+              self.position(),
+              self.motor_controller.as_mut(),
+          ) {
+              self.set_voltage(volts);
+              sleep(Motor::WRITE_INTERVAL).await;
+          }
+          self.stop(brake_mode);
+      }
 
     /// Stop the motor. Uses the given mode, or the default brake mode if None.
     pub fn stop(&mut self, mode: Option<BrakeMode>) {
@@ -116,12 +133,11 @@ impl SmartMotor {
     }
 
     /// Motor position in degrees
-    pub fn position_degrees(&self) -> f64 {
+    pub fn position(&self) -> f64 {
         self.motor.position().map(|p| p.as_degrees()).unwrap_or(0.0)
     }
 
-    // ///Utilize PID to spin to a certain position
-    // pub fn spin_to(&mut self, ){}
+
 
     /* ----------------- Op Control ----------------- */
 
